@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diriso Teloni — CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blu:#0b2a3d; --blu2:#163d52; --arancio:#e8772e; --arancio2:#d4651e;
+  --azzurro:#1a9fd9; --verde:#1e8a4a; --rosso:#c0392b;
+  --bg:#f7f8fa; --surface:#ffffff; --border:#e2e8f0;
+  --text:#1a202c; --text2:#64748b; --text3:#94a3b8;
+  --radius:12px; --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{background:var(--blu);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-dot{width:10px;height:10px;background:var(--arancio);border-radius:50%}
+.brand-name{color:#fff;font-size:15px;font-weight:600}
+.brand-sub{color:#6b8fa8;font-size:12px}
+.sync-area{display:flex;align-items:center;gap:8px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.sync-label{color:#6b8fa8;font-size:12px}
+.main{padding:24px 28px;max-width:1400px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;font-weight:500}
+.stat-value{font-size:22px;font-weight:600;font-family:'DM Mono',monospace}
+.stat-value.blu{color:var(--azzurro)}.stat-value.verde{color:var(--verde)}.stat-value.rosso{color:var(--rosso)}.stat-value.arancio{color:var(--arancio)}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;max-width:300px}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.search-input{width:100%;height:38px;padding:0 12px 0 36px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);transition:border-color .2s}
+.search-input:focus{outline:none;border-color:var(--azzurro)}
+.btn-primary{height:38px;padding:0 18px;background:var(--arancio);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s;white-space:nowrap}
+.btn-primary:hover{background:var(--arancio2)}
+.btn-sec{height:38px;padding:0 14px;background:var(--surface);color:var(--text2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s}
+.btn-sec:hover{border-color:var(--azzurro);color:var(--azzurro)}
+.form-panel{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--arancio);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;display:none}
+.form-panel.open{display:block}
+.form-title{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.form-row{display:flex;flex-direction:column;gap:5px}
+.form-row.full{grid-column:1/-1}.form-row.two{grid-column:span 2}
+.form-row label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.form-row input,.form-row select,.form-row textarea{height:36px;padding:0 11px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);transition:border-color .2s}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{outline:none;border-color:var(--arancio);background:#fff}
+.form-row textarea{height:60px;padding:8px 11px;resize:none}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn-cancel{height:36px;padding:0 16px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--text2);transition:all .2s}
+.btn-cancel:hover{border-color:var(--rosso);color:var(--rosso)}
+.btn-save{height:36px;padding:0 20px;background:var(--blu);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s}
+.btn-save:hover{background:var(--blu2)}
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.col-header{padding:13px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.col-title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}
+.col-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.col-count{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace}
+.col-body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:60px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:#cbd5e1;transform:translateY(-1px)}
+.card-name{font-size:13px;font-weight:600;margin-bottom:3px;line-height:1.3}
+.card-job{font-size:11px;color:var(--text2);margin-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.card-price{font-size:13px;font-weight:600;font-family:'DM Mono',monospace}
+.card-date{font-size:10px;color:var(--text3)}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.3px;margin-bottom:8px}
+.badge-pagato{background:#dcfce7;color:#166534}
+.badge-attesa{background:#fef3c7;color:#92400e}
+.badge-arretrato{background:#fee2e2;color:#991b1b}
+.card-note{font-size:10px;color:var(--text3);font-style:italic;margin-bottom:8px;line-height:1.4}
+.card-actions{display:flex;gap:5px;flex-wrap:wrap}
+.act-btn{font-size:10px;font-weight:500;padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.act-btn:hover{background:#f1f5f9;border-color:#cbd5e1;color:var(--text)}
+.act-btn.pag{border-color:#bbf7d0;color:var(--verde)}
+.act-btn.pag:hover{background:#dcfce7}
+.act-btn.del{border-color:#fecaca;color:var(--rosso);margin-left:auto}
+.act-btn.del:hover{background:#fee2e2}
+.col-empty{padding:20px 10px;text-align:center;font-size:11px;color:var(--text3);border:1px dashed var(--border);border-radius:var(--radius-sm)}
+.loading{text-align:center;padding:40px;color:var(--text3);font-size:13px}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--arancio);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--blu);color:#fff;padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{background:var(--rosso)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Diriso Teloni</span>
+    <span class="brand-sub">/ Gestione Clienti</span>
+  </div>
+  <div class="sync-area">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span class="sync-label" id="sync-label">Connessione...</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="stats" id="stats">
+    <div class="stat-card" style="grid-column:1/-1"><div class="loading"><span class="spinner"></span> Caricamento...</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="search" placeholder="Cerca cliente o lavoro...">
+    </div>
+    <button class="btn-primary" id="btn-nuovo">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      Nuovo cliente
+    </button>
+    <button class="btn-sec" id="btn-sync">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Aggiorna
+    </button>
+  </div>
+
+  <div class="form-panel" id="form-panel">
+    <div class="form-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Aggiungi nuovo cliente
+    </div>
+    <div class="form-grid">
+      <div class="form-row two"><label>Nome cliente / azienda</label><input id="f-name" placeholder="Es. Trasporti Rossi SRL"></div>
+      <div class="form-row"><label>Data richiesta</label><input id="f-date" type="date"></div>
+      <div class="form-row full"><label>Tipo di lavoro</label><input id="f-job" placeholder="Es. Telone completo semirimorchio, riparazione laterale..."></div>
+      <div class="form-row"><label>Importo preventivo (€)</label><input id="f-price" type="number" min="0" placeholder="0"></div>
+      <div class="form-row"><label>Fase attuale</label>
+        <select id="f-stage">
+          <option value="preventivo">Preventivo inviato</option>
+          <option value="confermato">Lavoro confermato</option>
+          <option value="in_corso">In lavorazione</option>
+          <option value="completato">Completato</option>
+          <option value="saldato">Saldato</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Pagamento</label>
+        <select id="f-pag">
+          <option value="attesa">In attesa</option>
+          <option value="pagato">Pagato</option>
+          <option value="arretrato">Da incassare</option>
+        </select>
+      </div>
+      <div class="form-row full"><label>Note</label><textarea id="f-note" placeholder="Telefono, dettagli, promemoria..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" id="btn-cancel">Annulla</button>
+      <button class="btn-save" id="btn-save">Salva cliente</button>
+    </div>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+    <div style="grid-column:1/-1" class="loading"><span class="spinner"></span> Caricamento dati...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://jluadyrdvitmunfzfpjt.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpsdWFkeXJkdml0bXVuZnpmcGp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA0NjE2MjEsImV4cCI6MjA4NjAzNzYyMX0.DBmYsrurWNLKW_3htSX1hWNDI7E4byjfXe8NISDeAUw';
+const TABLE = 'diriso_clienti';
+
+const COLS = [
+  {id:'preventivo', label:'Preventivo inviato', color:'#1a9fd9', bg:'#e6f1fb'},
+  {id:'confermato',  label:'Lavoro confermato',  color:'#7c3aed', bg:'#ede9fe'},
+  {id:'in_corso',    label:'In lavorazione',     color:'#e8772e', bg:'#fdf0e6'},
+  {id:'completato',  label:'Completato',         color:'#1e8a4a', bg:'#dcfce7'},
+  {id:'saldato',     label:'Saldato',            color:'#0b2a3d', bg:'#dce8f0'},
+];
+
+let clients = [];
+
+const headers = {
+  'apikey': SUPABASE_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_KEY,
+  'Content-Type': 'application/json',
+  'Prefer': 'return=representation'
+};
+
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err?' err':'');
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+function setSync(ok) {
+  document.getElementById('sync-dot').style.background = ok ? '#22c55e' : '#ef4444';
+  document.getElementById('sync-label').textContent = ok ? 'Sincronizzato' : 'Errore connessione';
+}
+
+async function loadData() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=*&order=created_at.asc`, { headers });
+    if (!r.ok) throw new Error(r.status);
+    clients = await r.json();
+    setSync(true);
+    render();
+  } catch(e) {
+    setSync(false);
+    document.getElementById('pipeline').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#94a3b8;font-size:13px">Impossibile caricare i dati.</div>';
+    toast('Errore connessione', true);
+  }
+}
+
+function pagLabel(p) { return p==='pagato'?'Pagato':p==='arretrato'?'Da incassare':'In attesa'; }
+
+function renderStats() {
+  const tot = clients.reduce((s,c)=>s+Number(c.price||0),0);
+  const inc = clients.filter(c=>c.pag==='pagato').reduce((s,c)=>s+Number(c.price||0),0);
+  const da  = clients.filter(c=>c.pag!=='pagato').reduce((s,c)=>s+Number(c.price||0),0);
+  const att = clients.filter(c=>c.stage==='in_corso'||c.stage==='confermato').length;
+  const fmt = n => '€' + Math.round(n).toLocaleString('it-IT');
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Clienti totali</div><div class="stat-value blu">${clients.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Valore preventivi</div><div class="stat-value">${fmt(tot)}</div></div>
+    <div class="stat-card"><div class="stat-label">Incassato</div><div class="stat-value verde">${fmt(inc)}</div></div>
+    <div class="stat-card"><div class="stat-label">Da incassare</div><div class="stat-value rosso">${fmt(da)}</div></div>
+    <div class="stat-card"><div class="stat-label">Lavori attivi</div><div class="stat-value arancio">${att}</div></div>`;
+}
+
+function renderPipeline() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const filtered = clients.filter(c =>
+    String(c.name||'').toLowerCase().includes(q) ||
+    String(c.job||'').toLowerCase().includes(q)
+  );
+  document.getElementById('pipeline').innerHTML = COLS.map(col => {
+    const cards = filtered.filter(c => c.stage === col.id);
+    return `<div class="col">
+      <div class="col-header">
+        <div class="col-title">
+          <div class="col-dot" style="background:${col.color}"></div>
+          ${col.label}
+        </div>
+        <span class="col-count" style="background:${col.bg};color:${col.color}">${cards.length}</span>
+      </div>
+      <div class="col-body">
+        ${cards.length===0 ? '<div class="col-empty">Nessun cliente</div>' :
+          cards.map(c => {
+            const ci = COLS.findIndex(x=>x.id===c.stage);
+            return `<div class="card">
+              <div class="card-name">${c.name}</div>
+              <div class="card-job">${c.job}</div>
+              <div class="card-meta">
+                <span class="card-price">€${Math.round(Number(c.price||0)).toLocaleString('it-IT')}</span>
+                <span class="card-date">${c.date||''}</span>
+              </div>
+              <span class="badge badge-${c.pag}">${pagLabel(c.pag)}</span>
+              ${c.note?`<div class="card-note">${c.note}</div>`:''}
+              <div class="card-actions">
+                ${ci>0?`<button class="act-btn" onclick="moveCard(${c.id},-1)">← Indietro</button>`:''}
+                ${ci<COLS.length-1?`<button class="act-btn" onclick="moveCard(${c.id},1)">Avanza →</button>`:''}
+                <button class="act-btn pag" onclick="togglePag(${c.id})">${c.pag==='pagato'?'✓ Saldato':'Segna pagato'}</button>
+                <button class="act-btn del" onclick="deleteCard(${c.id})">✕</button>
+              </div>
+            </div>`;
+          }).join('')
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function render() { renderStats(); renderPipeline(); }
+
+async function moveCard(id, dir) {
+  const c = clients.find(x=>x.id===id);
+  if(!c) return;
+  const i = COLS.findIndex(x=>x.id===c.stage);
+  const ni = i+dir;
+  if(ni<0||ni>=COLS.length) return;
+  c.stage = COLS[ni].id;
+  if(c.stage==='saldato') c.pag='pagato';
+  render();
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?id=eq.${id}`, {
+      method:'PATCH', headers,
+      body: JSON.stringify({stage: c.stage, pag: c.pag})
+    });
+    toast('Spostato: ' + c.name);
+  } catch(e) { toast('Errore salvataggio', true); }
+}
+
+async function togglePag(id) {
+  const c = clients.find(x=>x.id===id);
+  if(!c) return;
+  c.pag = c.pag==='pagato'?'attesa':'pagato';
+  if(c.pag==='pagato') c.stage='saldato';
+  render();
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?id=eq.${id}`, {
+      method:'PATCH', headers,
+      body: JSON.stringify({pag: c.pag, stage: c.stage})
+    });
+    toast(c.pag==='pagato'?'Segnato come pagato ✓':'Aggiornato');
+  } catch(e) { toast('Errore salvataggio', true); }
+}
+
+async function deleteCard(id) {
+  const c = clients.find(x=>x.id===id);
+  if(!confirm('Elimina ' + (c?c.name:'questo cliente') + '?')) return;
+  clients = clients.filter(x=>x.id!==id);
+  render();
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?id=eq.${id}`, {method:'DELETE', headers});
+    toast('Cliente eliminato');
+  } catch(e) { toast('Errore eliminazione', true); }
+}
+
+document.getElementById('btn-nuovo').onclick = () => {
+  const p = document.getElementById('form-panel');
+  p.classList.toggle('open');
+  if(p.classList.contains('open')) {
+    document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('f-name').focus();
+  }
+};
+
+document.getElementById('btn-cancel').onclick = () => {
+  document.getElementById('form-panel').classList.remove('open');
+};
+
+document.getElementById('btn-save').onclick = async () => {
+  const name  = document.getElementById('f-name').value.trim();
+  const job   = document.getElementById('f-job').value.trim();
+  const price = parseFloat(document.getElementById('f-price').value)||0;
+  const dateRaw = document.getElementById('f-date').value;
+  const pag   = document.getElementById('f-pag').value;
+  const stage = document.getElementById('f-stage').value;
+  const note  = document.getElementById('f-note').value.trim();
+  if(!name||!job){ toast('Inserisci nome e tipo di lavoro', true); return; }
+  const date = dateRaw ? new Date(dateRaw).toLocaleDateString('it-IT') : '';
+  const btn = document.getElementById('btn-save');
+  btn.textContent = 'Salvataggio...'; btn.disabled = true;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}`, {
+      method:'POST', headers,
+      body: JSON.stringify({name,job,price,date,stage,pag,note})
+    });
+    if(!r.ok) throw new Error();
+    const [saved] = await r.json();
+    clients.push(saved);
+    render();
+    document.getElementById('form-panel').classList.remove('open');
+    ['f-name','f-job','f-price','f-note'].forEach(id=>document.getElementById(id).value='');
+    toast('Cliente salvato ✓');
+  } catch(e) {
+    toast('Errore di salvataggio', true);
+  } finally {
+    btn.textContent = 'Salva cliente'; btn.disabled = false;
+  }
+};
+
+document.getElementById('btn-sync').onclick = () => { loadData(); toast('Aggiornamento...'); };
+document.getElementById('search').addEventListener('input', render);
+
+loadData();
+</script>
+</body>
+</html>
